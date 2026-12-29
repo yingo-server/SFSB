@@ -3,6 +3,10 @@
 Lightweight SMS webhook inbox for [SmsForwarder](https://github.com/pppscn/SmsForwarder) and any SMS push source.
 Single static Go binary, minimal `scratch` container image, plain-text ANSI terminal style web UI, manual filtering.
 
+## Authentication
+
+View pages and read/manage APIs (`/`, `/raw`, `/api/*`) are protected by HTTP Basic auth (`-password` flag or `SFSB_PASSWORD` env, 16-char password). Username is ignored. Webhook ingest endpoints (`/webhook`, `/sms`, `/api/sms`, `/push`) stay open for SmsForwarder.
+
 ## Features
 
 - Multi-format ingest: `POST /webhook` accepts JSON object/array, form data, or plain text

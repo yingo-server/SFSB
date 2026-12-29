@@ -3,6 +3,7 @@ package main
 
 import (
 	"bufio"
+	"crypto/subtle"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -32,6 +33,8 @@ type Message struct {
 	SourceIP   string         `json:"source_ip,omitempty"`
 	UserAgent  string         `json:"user_agent,omitempty"`
 }
+
+var viewPassword string
 
 var (
 	mu       sync.Mutex
@@ -282,10 +285,12 @@ func handleAPIDelete(w http.ResponseWriter, r *http.Request) {
 }
 
 func main() {
-	var listen, data string
+	var listen, data, password string
 	flag.StringVar(&listen, "listen", ":3008", "listen address")
 	flag.StringVar(&data, "data", "/opt/sms-webhook/messages.jsonl", "jsonl data file")
+	flag.StringVar(&password, "password", os.Getenv("SFSB_PASSWORD"), "view/API access password (Basic auth, username ignored); empty disables auth")
 	flag.Parse()
+	viewPassword = password
 	dataFile = data
 	_ = os.MkdirAll(strings.TrimSuffix(dataFile, "/messages.jsonl"), 0755)
 	load()
@@ -315,6 +320,23 @@ func main() {
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(204)
 			return
+		}
+		// webhook 接收端点保持开放（供 SmsForwarder 推送）；其余页面/API 需要密码
+		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+		first := ""
+		if len(parts) > 0 {
+			first = parts[0]
+		}
+		open := first == "webhook" || first == "sms" || first == "push" || strings.HasPrefix(first, "webhook")
+		if !open && viewPassword != "" {
+			_, pass, ok := r.BasicAuth()
+			if !ok || subtle.ConstantTimeCompare([]byte(pass), []byte(viewPassword)) != 1 {
+				w.Header().Set("WWW-Authenticate", `Basic realm="SFSB", charset="UTF-8"`)
+				w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+				w.WriteHeader(http.StatusUnauthorized)
+				_, _ = w.Write([]byte("401 unauthorized - password required\n"))
+				return
+			}
 		}
 		mux.ServeHTTP(w, r)
 	})
