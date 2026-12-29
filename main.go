@@ -135,9 +135,9 @@ func buildMessage(fields map[string]any, raw string, r *http.Request) Message {
 	m := Message{ReceivedAt: time.Now(), Fields: fields, Raw: raw, SourceIP: clientIP(r), UserAgent: r.UserAgent()}
 	m.Content = firstStr(fields, "content", "msg", "message", "text", "sms", "body", "短信内容", "内容")
 	m.From = firstStr(fields, "from", "sender", "phone", "number", "address", "originatingAddress", "发件人", "号码")
-	m.Time = firstStr(fields, "timestamp", "time", "date", "received_at", "sent_time", "时间")
-	m.Device = firstStr(fields, "device_name", "deviceName", "device", "devicename", "设备")
-	m.SIM = firstStr(fields, "sim_info", "simInfo", "sim", "sim_slot", "simSlot", "sub_id", "卡槽")
+	m.Time = firstStr(fields, "timestamp", "time", "date", "received_at", "sent_time", "receive_time", "时间")
+	m.Device = firstStr(fields, "device_name", "deviceName", "device", "devicename", "device_mark", "deviceMark", "设备")
+	m.SIM = firstStr(fields, "sim_info", "simInfo", "sim", "sim_slot", "simSlot", "sub_id", "card_slot", "cardSlot", "卡槽")
 	m.Type = firstStr(fields, "sms_type", "type", "msg_type", "类型")
 	if m.Content == "" && raw != "" {
 		m.Content = raw
