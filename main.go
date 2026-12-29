@@ -142,7 +142,6 @@ func buildMessage(fields map[string]any, raw string, r *http.Request) Message {
 	if m.Content == "" && raw != "" {
 		m.Content = raw
 	}
-	m.Codes = extractCodes(m.Content)
 	return m
 }
 
@@ -306,8 +305,8 @@ func main() {
 		writeJSON(w, 200, map[string]any{"ok": true, "latest": list[0], "items": list})
 	})
 	mux.HandleFunc("/api/delete", handleAPIDelete)
-	mux.HandleFunc("/raw", handleRaw)
-	mux.HandleFunc("/ansi", handleRaw)
+	mux.HandleFunc("/raw", handleHTML)
+	mux.HandleFunc("/ansi", handleHTML)
 	mux.HandleFunc("/", handleHTML)
 
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
